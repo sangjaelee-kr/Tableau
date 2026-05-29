@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교환학생 현황 분석 — TWB 수정 가능 항목</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Pretendard',sans-serif;background:#f1f5f9;color:#1e293b;font-size:13px;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* layout */
+.page{max-width:900px;margin:0 auto;padding:2rem 1.2rem}
+.page-header{margin-bottom:1.5rem}
+.page-header h1{font-size:20px;font-weight:600;color:#0f172a;margin-bottom:4px}
+.subtitle{font-size:12px;color:#64748b}
+.meta-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+/* badges */
+.badge{display:inline-block;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-purple{background:#ede9fe;color:#5b21b6}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-gray{background:#f1f5f9;color:#475569}
+
+/* search */
+.search-wrap{margin-bottom:1.2rem;position:relative}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px;pointer-events:none}
+.search-bar{width:100%;padding:9px 12px 9px 36px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;background:#fff;color:#1e293b;outline:none;transition:border .15s;font-family:inherit}
+.search-bar:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1.2rem;background:#fff;padding:5px;border-radius:12px;border:1px solid #e2e8f0}
+.tab{padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;color:#64748b;transition:all .15s;font-weight:500;border:none;background:transparent;font-family:inherit}
+.tab:hover{background:#f1f5f9;color:#334155}
+.tab.active{background:#1e40af;color:#fff}
+
+/* sections */
+.section{display:none}
+.section.visible{display:block}
+
+/* card */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card-head{padding:12px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:10px}
+.card-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.card-head h2{font-size:13px;font-weight:600;color:#0f172a}
+.card-head .card-meta{margin-left:auto;font-size:11px;color:#94a3b8;white-space:nowrap}
+
+/* rows */
+.row{display:flex;align-items:center;padding:9px 16px;border-bottom:1px solid #f8fafc;gap:10px;transition:background .1s}
+.row:last-child{border-bottom:none}
+.row:hover{background:#f8fafc}
+.row-label{flex:0 0 170px;font-size:11px;color:#64748b;font-weight:500}
+.row-val{flex:1;font-size:12px;color:#1e293b}
+.row-tag{font-size:10px;padding:2px 8px;border-radius:8px;background:#f1f5f9;color:#64748b;flex-shrink:0;font-family:'Menlo','Consolas',monospace}
+
+/* color swatches */
+.pal-section{padding:10px 16px 4px}
+.pal-name{font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.swatch{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.08);cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.swatch:hover{transform:scale(1.3);box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:2}
+.swatch::after{content:attr(title);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;font-size:10px;padding:3px 7px;border-radius:5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.swatch:hover::after{opacity:1}
+
+/* code */
+code{font-family:'Menlo','Consolas','Courier New',monospace;font-size:11px;background:#f1f5f9;padding:2px 6px;border-radius:4px;color:#475569}
+
+/* chips */
+.chip{display:inline-block;font-size:10px;padding:3px 8px;border-radius:20px;margin:2px;background:#eff6ff;color:#1e40af;font-weight:500}
+.chip.active-chip{background:#dbeafe;color:#1e40af;font-weight:700;border:1px solid #93c5fd}
+
+/* metric grid */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}
+.metric{background:#f8fafc;border-radius:8px;padding:10px 14px;border:1px solid #f1f5f9}
+.metric-label{font-size:10px;color:#64748b;margin-bottom:4px;font-weight:500}
+.metric-val{font-size:22px;font-weight:600;color:#1e293b}
+
+/* worksheet table */
+.ws-head{display:grid;grid-template-columns:1fr 100px 80px;gap:6px;padding:8px 16px;font-size:10px;color:#94a3b8;font-weight:600;border-bottom:1px solid #f1f5f9;text-transform:uppercase;letter-spacing:.04em}
+.ws-row{display:grid;grid-template-columns:1fr 100px 80px;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid #f8fafc;transition:background .1s}
+.ws-row:last-child{border-bottom:none}
+.ws-row:hover{background:#f8fafc}
+.ws-name{font-size:12px;color:#334155;font-weight:500}
+.mark-pill{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;text-align:center}
+.mark-bar{background:#dbeafe;color:#1e40af}
+.mark-pie{background:#fce7f3;color:#9d174d}
+.mark-line{background:#d1fae5;color:#065f46}
+.mark-auto{background:#f1f5f9;color:#475569}
+.mark-map{background:#fef3c7;color:#92400e}
+.visible-pill{font-size:10px;padding:3px 9px;border-radius:20px;background:#dcfce7;color:#166534;font-weight:600;text-align:center}
+.hidden-pill{font-size:10px;padding:3px 9px;border-radius:20px;background:#f1f5f9;color:#94a3b8;font-weight:600;text-align:center}
+
+/* formula rows */
+.formula-section-head{padding:6px 16px;font-size:10px;font-weight:700;letter-spacing:.03em}
+.formula{font-size:11px;font-family:'Menlo','Consolas',monospace;background:#f8fafc;padding:4px 10px;border-radius:6px;flex:1;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #f1f5f9}
+
+/* ds table */
+.ds-head{display:grid;grid-template-columns:1fr 1fr 60px;gap:6px;padding:8px 16px;font-size:10px;color:#94a3b8;font-weight:600;border-bottom:1px solid #f1f5f9;text-transform:uppercase;letter-spacing:.04em}
+.ds-row{display:grid;grid-template-columns:1fr 1fr 60px;gap:6px;align-items:center;padding:9px 16px;border-bottom:1px solid #f8fafc;transition:background .1s}
+.ds-row:last-child{border-bottom:none}
+.ds-row:hover{background:#f8fafc}
+.ds-name{font-size:11px;font-weight:600;color:#334155}
+
+/* info bar */
+.info-bar{padding:8px 16px;font-size:11px;color:#64748b;background:#f8fafc;display:flex;align-items:center;gap:6px;border-top:1px solid #f1f5f9}
+
+/* toast */
+.toast{position:fixed;bottom:2rem;right:2rem;background:#1e293b;color:#f8fafc;padding:10px 18px;border-radius:10px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;transform:translateY(8px);z-index:999;display:flex;align-items:center;gap:6px}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* no results */
+.no-results{text-align:center;padding:3rem 1rem;color:#94a3b8;font-size:13px;display:none}
+.no-results i{font-size:32px;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>교환학생 현황 분석 — 수정 가능 항목</h1>
+    <div class="subtitle">교환학생 현황 분석.twb &nbsp;·&nbsp; Tableau 2026.1 &nbsp;·&nbsp; 31개 워크시트 &nbsp;·&nbsp; 1개 대시보드</div>
+    <div class="meta-badges">
+      <span class="badge badge-blue">7개 데이터소스</span>
+      <span class="badge badge-green">5개 파라미터</span>
+      <span class="badge badge-amber">18개 섹션 타이틀</span>
+      <span class="badge badge-purple">31개 워크시트</span>
+      <span class="badge badge-gray">Pretendard 폰트</span>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <i class="ti ti-search" aria-hidden="true"></i>
+    <input class="search-bar" id="search" placeholder="항목 검색... (예: 색상, 폰트, 연도, 장학금, 차트)" oninput="filterAll(this.value)">
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('all',this)">전체</button>
+    <button class="tab" onclick="showTab('params',this)">파라미터</button>
+    <button class="tab" onclick="showTab('colors',this)">색상 / 테마</button>
+    <button class="tab" onclick="showTab('text',this)">텍스트</button>
+    <button class="tab" onclick="showTab('layout',this)">레이아웃</button>
+    <button class="tab" onclick="showTab('worksheets',this)">워크시트</button>
+    <button class="tab" onclick="showTab('calc',this)">계산 필드</button>
+    <button class="tab" onclick="showTab('datasource',this)">데이터소스</button>
+    <button class="tab" onclick="showTab('process',this)" style="margin-left:auto;background:#f0fdf4;color:#166534;border-color:#bbf7d0">수정 프로세스 ✦</button>
+  </div>
+
+  <!-- ───── 파라미터 ───── -->
+  <div class="section visible" data-section="params">
+    <div class="card" data-keywords="파라미터 연도 프로그램 기본값 range list">
+      <div class="card-head">
+        <div class="card-icon" style="background:#eff6ff"><i class="ti ti-adjustments-horizontal" style="color:#1e40af" aria-hidden="true"></i></div>
+        <h2>파라미터 기본값</h2>
+        <span class="card-meta">datasource[name='Parameters'] → column[value]</span>
+      </div>
+      <div class="row">
+        <div class="row-label">P_연도</div>
+        <div class="row-val"><code>"2025"</code></div>
+        <span class="row-tag">list · string</span>
+      </div>
+      <div class="row">
+        <div class="row-label">p.연도</div>
+        <div class="row-val"><code>"2025"</code></div>
+        <span class="row-tag">list · string</span>
+      </div>
+      <div class="row">
+        <div class="row-label">P_프로그램선택</div>
+        <div class="row-val">
+          <span class="chip active-chip">교환학생 ✓</span>
+          <span class="chip">전체</span>
+          <span class="chip">단기해외수업</span>
+          <span class="chip">방문학생</span>
+          <span class="chip">파견학생</span>
+          <span class="chip">하와이앨리트</span>
+          <span class="chip">하와이프리미엄</span>
+        </div>
+        <span class="row-tag">list · string</span>
+      </div>
+      <div class="row">
+        <div class="row-label">상위 고객</div>
+        <div class="row-val"><code>5</code> &nbsp;<span style="color:#94a3b8;font-size:11px">범위: 5 ~ 20, 단위 5</span></div>
+        <span class="row-tag">range · integer</span>
+      </div>
+      <div class="row">
+        <div class="row-label">수익 구간차원 크기</div>
+        <div class="row-val"><code>200</code> &nbsp;<span style="color:#94a3b8;font-size:11px">범위: 50 ~ 200, 단위 50</span></div>
+        <span class="row-tag">range · integer</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── 색상 ───── -->
+  <div class="section visible" data-section="colors">
+    <div class="card" data-keywords="색상 팔레트 GCU 컬러 palette">
+      <div class="card-head">
+        <div class="card-icon" style="background:#fdf2f8"><i class="ti ti-palette" style="color:#9d174d" aria-hidden="true"></i></div>
+        <h2>커스텀 색상 팔레트</h2>
+        <span class="card-meta">preferences → color-palette · 클릭 시 HEX 복사</span>
+      </div>
+      <div class="pal-section">
+        <div class="pal-name">GCU1 — 주 색상 팔레트 (20색)</div>
+        <div class="swatches">
+          <div class="swatch" style="background:#487ba0" title="#487ba0" onclick="copyColor('#487ba0')"></div>
+          <div class="swatch" style="background:#4692c8" title="#4692c8" onclick="copyColor('#4692c8')"></div>
+          <div class="swatch" style="background:#94cbe1" title="#94cbe1" onclick="copyColor('#94cbe1')"></div>
+          <div class="swatch" style="background:#f3c28b" title="#f3c28b" onclick="copyColor('#f3c28b')"></div>
+          <div class="swatch" style="background:#f6eed3" title="#f6eed3" onclick="copyColor('#f6eed3')"></div>
+          <div class="swatch" style="background:#19457f" title="#19457f" onclick="copyColor('#19457f')"></div>
+          <div class="swatch" style="background:#262626" title="#262626" onclick="copyColor('#262626')"></div>
+          <div class="swatch" style="background:#054b79" title="#054b79" onclick="copyColor('#054b79')"></div>
+          <div class="swatch" style="background:#eea513" title="#eea513" onclick="copyColor('#eea513')"></div>
+          <div class="swatch" style="background:#d0dff5" title="#d0dff5" onclick="copyColor('#d0dff5')"></div>
+          <div class="swatch" style="background:#aaceec" title="#aaceec" onclick="copyColor('#aaceec')"></div>
+          <div class="swatch" style="background:#2089d0" title="#2089d0" onclick="copyColor('#2089d0')"></div>
+          <div class="swatch" style="background:#a4bdd3" title="#a4bdd3" onclick="copyColor('#a4bdd3')"></div>
+          <div class="swatch" style="background:#054b79" title="#054b79" onclick="copyColor('#054b79')"></div>
+          <div class="swatch" style="background:#c0dded" title="#c0dded" onclick="copyColor('#c0dded')"></div>
+          <div class="swatch" style="background:#71bdd7" title="#71bdd7" onclick="copyColor('#71bdd7')"></div>
+          <div class="swatch" style="background:#59b7ec" title="#59b7ec" onclick="copyColor('#59b7ec')"></div>
+          <div class="swatch" style="background:#d3dff2" title="#d3dff2" onclick="copyColor('#d3dff2')"></div>
+          <div class="swatch" style="background:#799fbc" title="#799fbc" onclick="copyColor('#799fbc')"></div>
+          <div class="swatch" style="background:#afd6e8" title="#afd6e8" onclick="copyColor('#afd6e8')"></div>
+        </div>
+        <div style="border-top:1px solid #f1f5f9;margin-bottom:10px"></div>
+        <div class="pal-name">GCU2 — 보조 색상 팔레트 (11색)</div>
+        <div class="swatches">
+          <div class="swatch" style="background:#92d1ea" title="#92d1ea" onclick="copyColor('#92d1ea')"></div>
+          <div class="swatch" style="background:#828282" title="#828282" onclick="copyColor('#828282')"></div>
+          <div class="swatch" style="background:#ecbca4" title="#ecbca4" onclick="copyColor('#ecbca4')"></div>
+          <div class="swatch" style="background:#414141" title="#414141" onclick="copyColor('#414141')"></div>
+          <div class="swatch" style="background:#61baec" title="#61baec" onclick="copyColor('#61baec')"></div>
+          <div class="swatch" style="background:#d9d9d9" title="#d9d9d9" onclick="copyColor('#d9d9d9')"></div>
+          <div class="swatch" style="background:#42a7ea" title="#42a7ea" onclick="copyColor('#42a7ea')"></div>
+          <div class="swatch" style="background:#011425" title="#011425" onclick="copyColor('#011425')"></div>
+          <div class="swatch" style="background:#016bb3" title="#016bb3" onclick="copyColor('#016bb3')"></div>
+          <div class="swatch" style="background:#faf9f4" title="#faf9f4" onclick="copyColor('#faf9f4')"></div>
+          <div class="swatch" style="background:#fdefc3" title="#fdefc3" onclick="copyColor('#fdefc3')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-keywords="색상 대시보드 배경 zone 구역 타이틀">
+      <div class="card-head">
+        <div class="card-icon" style="background:#fef9ee"><i class="ti ti-layout-dashboard" style="color:#92400e" aria-hidden="true"></i></div>
+        <h2>대시보드 구역 색상</h2>
+        <span class="card-meta">zone-style → background-color</span>
+      </div>
+      <div class="row"><div class="row-label">전체 배경</div><div class="row-val"><div class="swatch" style="background:#edf0fa;display:inline-block;vertical-align:middle;margin-right:8px" title="#edf0fa" onclick="copyColor('#edf0fa')"></div><code>#edf0fa</code></div><span class="row-tag">layout-basic id=68</span></div>
+      <div class="row"><div class="row-label">섹션 패널 배경</div><div class="row-val"><div class="swatch" style="background:#ffffff;display:inline-block;vertical-align:middle;margin-right:8px" title="#ffffff" onclick="copyColor('#ffffff')"></div><code>#ffffff</code></div><span class="row-tag">컨텐츠 zone</span></div>
+      <div class="row"><div class="row-label">헤더 구분선</div><div class="row-val"><div class="swatch" style="background:#245b77;display:inline-block;vertical-align:middle;margin-right:8px" title="#245b77" onclick="copyColor('#245b77')"></div><code>#245b77</code></div><span class="row-tag">zone id=5, 370</span></div>
+      <div class="row"><div class="row-label">OutBound 탭 헤더</div><div class="row-val"><div class="swatch" style="background:#e1e5ee;display:inline-block;vertical-align:middle;margin-right:8px" title="#e1e5ee" onclick="copyColor('#e1e5ee')"></div><code>#e1e5ee</code></div><span class="row-tag">zone id=292, 367</span></div>
+      <div class="row"><div class="row-label">InBound 탭 헤더</div><div class="row-val"><div class="swatch" style="background:#e6eeff;display:inline-block;vertical-align:middle;margin-right:8px" title="#e6eeff" onclick="copyColor('#e6eeff')"></div><code>#e6eeff</code></div><span class="row-tag">zone id=298, 368</span></div>
+      <div class="row"><div class="row-label">우측 강조 패널</div><div class="row-val"><div class="swatch" style="background:#f1f8ff;display:inline-block;vertical-align:middle;margin-right:8px" title="#f1f8ff" onclick="copyColor('#f1f8ff')"></div><code>#f1f8ff</code></div><span class="row-tag">zone id=345, 354</span></div>
+      <div class="row"><div class="row-label">범례 패널</div><div class="row-val"><div class="swatch" style="background:#f6f9ff;display:inline-block;vertical-align:middle;margin-right:8px" title="#f6f9ff" onclick="copyColor('#f6f9ff')"></div><code>#f6f9ff</code></div><span class="row-tag">zone id=364</span></div>
+      <div class="row"><div class="row-label">대시보드 타이틀 색</div><div class="row-val"><div class="swatch" style="background:#262626;display:inline-block;vertical-align:middle;margin-right:8px" title="#262626" onclick="copyColor('#262626')"></div><code>#262626</code></div><span class="row-tag">style-rule element='dash-title'</span></div>
+      <div class="row"><div class="row-label">파라미터 컨트롤 글자</div><div class="row-val"><div class="swatch" style="background:#000000;display:inline-block;vertical-align:middle;margin-right:8px" title="#000000" onclick="copyColor('#000000')"></div><code>#000000</code></div><span class="row-tag">element='parameter-ctrl'</span></div>
+      <div class="row"><div class="row-label">파라미터 컨트롤 배경</div><div class="row-val"><div class="swatch" style="background:#00000000;display:inline-block;vertical-align:middle;margin-right:8px;border:1px dashed #ccc" title="transparent" onclick="copyColor('#00000000')"></div><code>#00000000</code> (투명)</div><span class="row-tag">background-color</span></div>
+    </div>
+
+    <div class="card" data-keywords="마크 차트 순차 색상 sequential">
+      <div class="card-head">
+        <div class="card-icon" style="background:#fdf2f8"><i class="ti ti-chart-bar" style="color:#9d174d" aria-hidden="true"></i></div>
+        <h2>워크시트 마크 색상 팔레트</h2>
+        <span class="card-meta">style-rule element='mark' → color-palette ordered-sequential</span>
+      </div>
+      <div class="pal-section">
+        <div class="pal-name">교류대학 MOU 지도 / 리스트 — 8단계 순차형</div>
+        <div class="swatches">
+          <div class="swatch" style="background:#f1f1f1" title="#f1f1f1" onclick="copyColor('#f1f1f1')"></div>
+          <div class="swatch" style="background:#d3dbe5" title="#d3dbe5" onclick="copyColor('#d3dbe5')"></div>
+          <div class="swatch" style="background:#b7c6da" title="#b7c6da" onclick="copyColor('#b7c6da')"></div>
+          <div class="swatch" style="background:#9cb2ce" title="#9cb2ce" onclick="copyColor('#9cb2ce')"></div>
+          <div class="swatch" style="background:#849fc3" title="#849fc3" onclick="copyColor('#849fc3')"></div>
+          <div class="swatch" style="background:#6e8db8" title="#6e8db8" onclick="copyColor('#6e8db8')"></div>
+          <div class="swatch" style="background:#597dac" title="#597dac" onclick="copyColor('#597dac')"></div>
+          <div class="swatch" style="background:#466da1" title="#466da1" onclick="copyColor('#466da1')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── 텍스트 ───── -->
+  <div class="section visible" data-section="text">
+    <div class="card" data-keywords="폰트 글꼴 Pretendard 크기 전체">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f0fdf4"><i class="ti ti-typography" style="color:#065f46" aria-hidden="true"></i></div>
+        <h2>전역 폰트 설정</h2>
+        <span class="card-meta">style → style-rule element 속성</span>
+      </div>
+      <div class="row"><div class="row-label">전체 폰트 패밀리</div><div class="row-val"><strong>Pretendard</strong></div><span class="row-tag">element='all' · font-family</span></div>
+      <div class="row"><div class="row-label">워크시트 기본 크기</div><div class="row-val">8px</div><span class="row-tag">element='worksheet' · font-size</span></div>
+      <div class="row"><div class="row-label">툴팁 기본 크기</div><div class="row-val">9px</div><span class="row-tag">element='tooltip' · font-size</span></div>
+    </div>
+
+    <div class="card" data-keywords="텍스트 타이틀 제목 섹션 헤더 zone 색상 크기">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f0fdf4"><i class="ti ti-text-size" style="color:#065f46" aria-hidden="true"></i></div>
+        <h2>대시보드 텍스트 Zone</h2>
+        <span class="card-meta">zone type-v2='text' → formatted-text → run 속성</span>
+      </div>
+      <div style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px;padding:8px 16px 6px;font-size:10px;color:#94a3b8;font-weight:600;border-bottom:1px solid #f1f5f9;letter-spacing:.03em">
+        <span>ZONE</span><span>텍스트 내용</span><span>크기</span><span>색상</span><span>굵기</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#4</code>
+        <span style="font-weight:600">교환학생 현황 분석</span>
+        <span>15px</span>
+        <span><div class="swatch" style="background:#000000;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#000000" onclick="copyColor('#000000')"></div><code>#000000</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#182</code>
+        <span>연도</span>
+        <span>14px</span>
+        <span><div class="swatch" style="background:#245b77;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#245b77" onclick="copyColor('#245b77')"></div><code>#245b77</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#330</code>
+        <span>프로그램구분</span>
+        <span>14px</span>
+        <span><div class="swatch" style="background:#245b77;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#245b77" onclick="copyColor('#245b77')"></div><code>#245b77</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#229</code>
+        <span>중앙일보 대학평가 교환학생비율</span>
+        <span>12px</span>
+        <span><div class="swatch" style="background:#142f61;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#142f61" onclick="copyColor('#142f61')"></div><code>#142f61</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#191</code>
+        <span>프로그램별 학생 수</span>
+        <span>12px</span>
+        <span><div class="swatch" style="background:#142f61;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#142f61" onclick="copyColor('#142f61')"></div><code>#142f61</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#225</code>
+        <span>교류대학 MOU 체결 현황</span>
+        <span>12px</span>
+        <span><div class="swatch" style="background:#142f61;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#142f61" onclick="copyColor('#142f61')"></div><code>#142f61</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#200</code>
+        <span>프로그램/지역별 인원</span>
+        <span>12px</span>
+        <span><div class="swatch" style="background:#142f61;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#142f61" onclick="copyColor('#142f61')"></div><code>#142f61</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#204</code>
+        <span>주요 프로그램/지역별 신청 및 파견학생 수</span>
+        <span>12px</span>
+        <span><div class="swatch" style="background:#142f61;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#142f61" onclick="copyColor('#142f61')"></div><code>#142f61</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#220</code>
+        <span>장학금 지급 현황</span>
+        <span>12px</span>
+        <span><div class="swatch" style="background:#142f61;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#142f61" onclick="copyColor('#142f61')"></div><code>#142f61</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#292</code>
+        <span>OutBound 프로그램</span>
+        <span>–</span>
+        <span><div class="swatch" style="background:#1b1b1b;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#1b1b1b" onclick="copyColor('#1b1b1b')"></div><code>#1b1b1b</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#298</code>
+        <span>InBound 프로그램</span>
+        <span>10px</span>
+        <span><div class="swatch" style="background:#1b1b1b;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#1b1b1b" onclick="copyColor('#1b1b1b')"></div><code>#1b1b1b</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#287</code>
+        <span>해외파견 프로그램 (탭)</span>
+        <span>10px</span>
+        <span><div class="swatch" style="background:#314293;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#314293" onclick="copyColor('#314293')"></div><code>#314293</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#290</code>
+        <span>InBound 프로그램 (탭)</span>
+        <span>10px</span>
+        <span><div class="swatch" style="background:#314293;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#314293" onclick="copyColor('#314293')"></div><code>#314293</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 48px 100px 56px;gap:4px">
+        <code style="font-size:10px">#367, #369</code>
+        <span>학생수 (헤더 레이블)</span>
+        <span>–</span>
+        <span><div class="swatch" style="background:#000000;display:inline-block;vertical-align:middle;margin-right:4px;width:14px;height:14px" title="#000000" onclick="copyColor('#000000')"></div><code>#000000</code></span>
+        <span class="badge badge-green">bold</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── 레이아웃 ───── -->
+  <div class="section visible" data-section="layout">
+    <div class="card" data-keywords="레이아웃 크기 대시보드 사이즈 너비 높이">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f5f3ff"><i class="ti ti-maximize" style="color:#5b21b6" aria-hidden="true"></i></div>
+        <h2>대시보드 크기</h2>
+        <span class="card-meta">dashboard → size 태그 · sizing-mode='range'</span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">최소 너비 (minwidth)</div><div class="metric-val">1,620px</div></div>
+        <div class="metric"><div class="metric-label">최대 너비 (maxwidth)</div><div class="metric-val">1,920px</div></div>
+        <div class="metric"><div class="metric-label">최소 높이 (minheight)</div><div class="metric-val">777px</div></div>
+        <div class="metric"><div class="metric-label">최대 높이 (maxheight)</div><div class="metric-val">777px</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-keywords="레이아웃 여백 마진 패딩 테두리 border zone">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f5f3ff"><i class="ti ti-border-outer" style="color:#5b21b6" aria-hidden="true"></i></div>
+        <h2>Zone 스타일 공통값</h2>
+        <span class="card-meta">zone → zone-style → format 속성</span>
+      </div>
+      <div class="row"><div class="row-label">border-color</div><div class="row-val"><code>#000000</code></div><span class="row-tag">border-style: none</span></div>
+      <div class="row"><div class="row-label">border-width</div><div class="row-val"><code>0</code></div><span class="row-tag">대부분의 zone</span></div>
+      <div class="row"><div class="row-label">margin (텍스트 zone)</div><div class="row-val"><code>4</code></div><span class="row-tag">기본값</span></div>
+      <div class="row"><div class="row-label">padding-left / right</div><div class="row-val"><code>0</code></div><span class="row-tag">타이틀 zone id=4</span></div>
+      <div class="row"><div class="row-label">margin-top / bottom</div><div class="row-val"><code>20</code></div><span class="row-tag">구분선 zone id=5, 370</span></div>
+    </div>
+
+    <div class="card" data-keywords="zone 좌표 위치 크기 레이아웃">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f5f3ff"><i class="ti ti-layout" style="color:#5b21b6" aria-hidden="true"></i></div>
+        <h2>주요 Zone 위치 / 크기</h2>
+        <span class="card-meta">zone x y w h (단위: 1/100,000)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px;padding:8px 16px 6px;font-size:10px;color:#94a3b8;font-weight:600;border-bottom:1px solid #f1f5f9">
+        <span>ID</span><span>설명</span><span>너비 (w)</span><span>높이 (h)</span>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#7</code><span>전체 헤더 바</span><code>98,148</code><code>7,722</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#333</code><span>좌측 컬럼 전체</span><code>30,370</code><code>89,060</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#360</code><span>KPI + 라인차트 패널</span><code>29,258</code><code>24,324</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#231</code><span>중앙일보 차트 패널</span><code>29,258</code><code>28,571</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#193</code><span>프로그램별 학생수 패널</span><code>30,370</code><code>34,362</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#334</code><span>MOU 지도 + 리스트 패널</span><code>42,901</code><code>57,013</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#202</code><span>프로그램/지역별 인원 패널</span><code>24,877</code><code>57,013</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#337</code><span>하단 전체 행</span><code>67,778</code><code>31,403</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#340</code><span>주요프로그램 패널</span><code>39,074</code><code>30,759</code></div>
+      <div class="row" style="display:grid;grid-template-columns:56px 1fr 100px 100px;gap:4px"><code>#341</code><span>장학금 패널</span><code>28,704</code><code>30,759</code></div>
+    </div>
+  </div>
+
+  <!-- ───── 워크시트 ───── -->
+  <div class="section visible" data-section="worksheets">
+    <div class="card" data-keywords="워크시트 시트 차트 숨김 표시 bar pie line map">
+      <div class="card-head">
+        <div class="card-icon" style="background:#fdf2f8"><i class="ti ti-table" style="color:#9d174d" aria-hidden="true"></i></div>
+        <h2>워크시트 목록</h2>
+        <span class="card-meta">31개 · mark class · window hidden 속성</span>
+      </div>
+      <div class="ws-head">
+        <span>워크시트명</span><span>차트 타입</span><span>상태</span>
+      </div>
+      <div class="ws-row"><span class="ws-name">파견 학생 수</span><span class="mark-pill mark-line">Line</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">총파견학생수</span><span class="mark-pill mark-auto">Automatic</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">총파견학생수 (2)</span><span class="mark-pill mark-auto">Automatic</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">중앙일보 대학평가 교환학생비율</span><span class="mark-pill mark-bar">Bar</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">프로그램별 파견학생수</span><span class="mark-pill mark-auto">Automatic</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">인바운드프로그램학생수</span><span class="mark-pill mark-auto">Automatic</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교류대학MOU체결현황(지도)</span><span class="mark-pill mark-map">Map</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교류대학MOU체결현황(리스트)</span><span class="mark-pill mark-auto">Automatic</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">해외파견 프로그램 지역별 인원</span><span class="mark-pill mark-bar">Bar</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">인바운드 지역별 인원</span><span class="mark-pill mark-auto">Automatic</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">주요프로그램</span><span class="mark-pill mark-pie">Pie</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">국가별교환학생</span><span class="mark-pill mark-bar">Bar</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교환학생장학금 (2)</span><span class="mark-pill mark-pie">Pie</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교환학생장학금_그래프</span><span class="mark-pill mark-bar">Bar</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교환학생학년별학생수</span><span class="mark-pill mark-pie">Pie</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교환학생장학금 (3)</span><span class="mark-pill mark-pie">Pie</span><span class="visible-pill">표시</span></div>
+      <div class="ws-row"><span class="ws-name">교류대학MOU체결현황(리스트) (숨김)</span><span class="mark-pill mark-auto">Automatic</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">교환학생장학금 (2) 원본</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">교환학생장학금_그래프 원본</span><span class="mark-pill mark-bar">Bar</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">국가별단기해외수업</span><span class="mark-pill mark-auto">Automatic</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">국가별하와이앨리트</span><span class="mark-pill mark-auto">Automatic</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">국가별하와이프리미엄</span><span class="mark-pill mark-auto">Automatic</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">단기해외수업</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">단기해외수업(2)</span><span class="mark-pill mark-bar">Bar</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">단기해외수업학년별학생수</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">하와이캠퍼스(앨)학년별학생수</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">하와이캠퍼스(프)학년별학생수</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">하와이캠퍼스(프리미엄)</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">하와이캠퍼스(프리미엄)(2)</span><span class="mark-pill mark-bar">Bar</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">하외이캠퍼스(앨리트)</span><span class="mark-pill mark-pie">Pie</span><span class="hidden-pill">숨김</span></div>
+      <div class="ws-row"><span class="ws-name">하외이캠퍼스(앨리트)(2)</span><span class="mark-pill mark-bar">Bar</span><span class="hidden-pill">숨김</span></div>
+    </div>
+  </div>
+
+  <!-- ───── 계산 필드 ───── -->
+  <div class="section visible" data-section="calc">
+    <div class="card" data-keywords="계산 필드 수식 formula 계산식 LOD">
+      <div class="card-head">
+        <div class="card-icon" style="background:#fef9ee"><i class="ti ti-math-function" style="color:#92400e" aria-hidden="true"></i></div>
+        <h2>계산 필드 수식</h2>
+        <span class="card-meta">datasource → column → calculation[formula]</span>
+      </div>
+
+      <div class="formula-section-head" style="background:#fef9ee;color:#92400e">D_주요프로그램지역별신청및파견학생수</div>
+      <div class="row"><div class="row-label">c.비중계산</div><div class="formula">[신청집계] / SUM([신청학생수]) * 100</div></div>
+      <div class="row"><div class="row-label">계산1</div><div class="formula">SUM([신청학생수]) + SUM([파견학생수])</div></div>
+      <div class="row"><div class="row-label">c.전체비중</div><div class="formula">[신청집계] / SUM([신청학생수])</div></div>
+      <div class="row"><div class="row-label">F_선택한연도</div><div class="formula">[CHANDETAIL_YEAR] = [Parameters].[매개 변수 1 1]</div></div>
+      <div class="row"><div class="row-label">c.비중나머지</div><div class="formula">1 - ([신청집계]) / SUM([신청학생수])</div></div>
+
+      <div class="formula-section-head" style="background:#f0fdf4;color:#065f46">D_해외파견프로그램지역별인원</div>
+      <div class="row"><div class="row-label">F_선택한연도</div><div class="formula">[Parameters].[매개 변수 1 1] = [CHANDETAIL_YEAR]</div></div>
+      <div class="row"><div class="row-label">c.RANK</div><div class="formula">RANK_UNIQUE(SUM({ FIXED [DTMT_UNIV_NTNLTY_NM] : SUM([파견학생수]) }))</div></div>
+      <div class="row"><div class="row-label">c.구분</div><div class="formula">IF [c.RANK] &lt;= 5 THEN MAX([DTMT_UNIV_NTNLTY_NM]) ELSE '기타' END</div></div>
+
+      <div class="formula-section-head" style="background:#eff6ff;color:#1e40af">D_중앙일보대학평가교환학생비율</div>
+      <div class="row"><div class="row-label">계산1</div><div class="formula">SUM([INBOUND]) + SUM([OUTBOUND])</div></div>
+      <div class="row"><div class="row-label">c.YYYY(날짜)</div><div class="formula">DATE(DATEPARSE('yyyy', [YYYY]))</div></div>
+      <div class="row"><div class="row-label">c.최근날짜</div><div class="formula">{MAX([날짜 계산필드])}</div></div>
+      <div class="row"><div class="row-label">f.최근5개년</div><div class="formula">[날짜] >= DATE(DATEADD('year', -4, [최근날짜]))</div></div>
+
+      <div class="formula-section-head" style="background:#fdf4ff;color:#6b21a8">D_교류대학MOU체결현황</div>
+      <div class="row"><div class="row-label">C_총국가수</div><div class="formula">COUNTD([국가])</div></div>
+      <div class="row"><div class="row-label">F_선택한연도</div><div class="formula">[YYYY] = [Parameters].[매개 변수 1 1]</div></div>
+
+      <div class="formula-section-head" style="background:#fdf2f8;color:#9d174d">D_장학금지급현황</div>
+      <div class="row"><div class="row-label">C_단기해외수업총장학금</div><div class="formula">SUM([단기해외수업교내장학금]) + SUM([단기해외수업교외장학금])</div></div>
+      <div class="row"><div class="row-label">C_하와이프리미엄총장학금</div><div class="formula">SUM([하와이프리미엄교내장학금]) + SUM([하와이프리미엄교외장학금])</div></div>
+      <div class="row"><div class="row-label">C_하와이앨리트총장학금</div><div class="formula">SUM([하와이앨리트교내장학금]) + SUM([하와이앨리트교외장학금])</div></div>
+      <div class="row"><div class="row-label">c.비중</div><div class="formula">[집계] / [전체집계] * 100</div></div>
+      <div class="row"><div class="row-label">c.교환학생수비중</div><div class="formula">SUM([교환학생수]) / [전체집계]</div></div>
+
+      <div class="formula-section-head" style="background:#f0fdf4;color:#065f46">D_INBOUND지역별인원</div>
+      <div class="row"><div class="row-label">c_연도</div><div class="formula">LEFT([RESIDENCE_START_DATE], 4)</div></div>
+    </div>
+  </div>
+
+  <!-- ───── 데이터소스 ───── -->
+  <div class="section visible" data-section="datasource">
+    <div class="card" data-keywords="데이터소스 서버 연결 DB dbname port sqlproxy">
+      <div class="card-head">
+        <div class="card-icon" style="background:#e0f2fe"><i class="ti ti-database" style="color:#0369a1" aria-hidden="true"></i></div>
+        <h2>데이터소스 서버 연결 정보</h2>
+        <span class="card-meta">datasource → connection 태그 · server / port / dbname</span>
+      </div>
+      <div class="ds-head">
+        <span>데이터소스명</span><span>DB명 (dbname)</span><span>포트</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_주요프로그램지역별신청및파견학생수</span>
+        <code>D__17708770226490</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_해외파견프로그램지역별인원</span>
+        <code>D__17708739842820</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_프로그램 파견학생수</span>
+        <code>D__17708716329090</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_중앙일보대학평가교환학생비율</span>
+        <code>D__17708621478830</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_교류대학MOU체결현황</span>
+        <code>D_MOU</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_장학금지급현황</span>
+        <code>D__17708776205050</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="ds-row">
+        <span class="ds-name">D_INBOUND지역별인원</span>
+        <code>D_INBOUND</code>
+        <span class="badge badge-blue">443</span>
+      </div>
+      <div class="info-bar">
+        <i class="ti ti-info-circle" style="font-size:14px" aria-hidden="true"></i>
+        공통 서버: <code>datahub.gachon.ac.kr</code> &nbsp;·&nbsp; 채널: <code>https</code> &nbsp;·&nbsp; class: <code>sqlproxy</code> &nbsp;·&nbsp; 인증: <code>prompt</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── 수정 프로세스 ───── -->
+  <div class="section" data-section="process">
+
+    <!-- 프로세스 흐름 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f0fdf4"><i class="ti ti-git-branch" style="color:#166534" aria-hidden="true"></i></div>
+        <h2>수정 프로세스 흐름</h2>
+        <span class="card-meta">요청 → 백업 → XML 수정 → 검토 → 완료</span>
+      </div>
+      <div style="padding:20px 16px;display:flex;align-items:flex-start;gap:0;overflow-x:auto">
+
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:120px">
+          <div style="width:48px;height:48px;border-radius:12px;background:#eff6ff;border:2px solid #3b82f6;display:flex;align-items:center;justify-content:center">
+            <i class="ti ti-message-2" style="color:#1e40af;font-size:22px" aria-hidden="true"></i>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:600;color:#1e293b;text-align:center">1. 수정 요청</div>
+          <div style="margin-top:4px;font-size:10px;color:#64748b;text-align:center;max-width:100px">index.html 참고 후<br>Claude에게 전달</div>
+        </div>
+
+        <div style="flex:1;height:2px;background:linear-gradient(to right,#3b82f6,#8b5cf6);margin-top:24px;min-width:20px"></div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:120px">
+          <div style="width:48px;height:48px;border-radius:12px;background:#f5f3ff;border:2px solid #8b5cf6;display:flex;align-items:center;justify-content:center">
+            <i class="ti ti-copy" style="color:#5b21b6;font-size:22px" aria-hidden="true"></i>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:600;color:#1e293b;text-align:center">2. 버전 백업</div>
+          <div style="margin-top:4px;font-size:10px;color:#64748b;text-align:center;max-width:100px">_vN.twb 복사본<br>자동 생성</div>
+        </div>
+
+        <div style="flex:1;height:2px;background:linear-gradient(to right,#8b5cf6,#f59e0b);margin-top:24px;min-width:20px"></div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:120px">
+          <div style="width:48px;height:48px;border-radius:12px;background:#fefce8;border:2px solid #f59e0b;display:flex;align-items:center;justify-content:center">
+            <i class="ti ti-code" style="color:#92400e;font-size:22px" aria-hidden="true"></i>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:600;color:#1e293b;text-align:center">3. XML 수정</div>
+          <div style="margin-top:4px;font-size:10px;color:#64748b;text-align:center;max-width:100px">Claude가 직접<br>twb 파일 편집</div>
+        </div>
+
+        <div style="flex:1;height:2px;background:linear-gradient(to right,#f59e0b,#22c55e);margin-top:24px;min-width:20px"></div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:120px">
+          <div style="width:48px;height:48px;border-radius:12px;background:#f0fdf4;border:2px solid #22c55e;display:flex;align-items:center;justify-content:center">
+            <i class="ti ti-diff" style="color:#166534;font-size:22px" aria-hidden="true"></i>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:600;color:#1e293b;text-align:center">4. 변경 보고</div>
+          <div style="margin-top:4px;font-size:10px;color:#64748b;text-align:center;max-width:100px">diff 형태로<br>변경 내역 확인</div>
+        </div>
+
+        <div style="flex:1;height:2px;background:linear-gradient(to right,#22c55e,#0ea5e9);margin-top:24px;min-width:20px"></div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;min-width:120px">
+          <div style="width:48px;height:48px;border-radius:12px;background:#e0f2fe;border:2px solid #0ea5e9;display:flex;align-items:center;justify-content:center">
+            <i class="ti ti-layout-dashboard" style="color:#0369a1;font-size:22px" aria-hidden="true"></i>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:600;color:#1e293b;text-align:center">5. Tableau 확인</div>
+          <div style="margin-top:4px;font-size:10px;color:#64748b;text-align:center;max-width:100px">Desktop에서 열어<br>결과 확인</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 버전 관리 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f5f3ff"><i class="ti ti-versions" style="color:#5b21b6" aria-hidden="true"></i></div>
+        <h2>버전 파일 관리</h2>
+        <span class="card-meta">수정 전 항상 새 버전 생성 — 롤백 가능</span>
+      </div>
+      <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0">
+          <i class="ti ti-file-filled" style="color:#22c55e;font-size:18px" aria-hidden="true"></i>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600;color:#0f172a">교환학생 현황 분석_원본.twb</div>
+            <div style="font-size:10px;color:#64748b;margin-top:1px">최초 원본 — 절대 수정 금지</div>
+          </div>
+          <span class="badge badge-green">보존</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe">
+          <i class="ti ti-file-filled" style="color:#3b82f6;font-size:18px" aria-hidden="true"></i>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600;color:#0f172a">교환학생 현황 분석_v1.twb</div>
+            <div style="font-size:10px;color:#64748b;margin-top:1px">현재 작업 기준본 — 이미 생성됨</div>
+          </div>
+          <span class="badge badge-blue">현재</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border-radius:8px;border:1px dashed #cbd5e1">
+          <i class="ti ti-file-plus" style="color:#94a3b8;font-size:18px" aria-hidden="true"></i>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600;color:#94a3b8">교환학생 현황 분석_v2.twb</div>
+            <div style="font-size:10px;color:#94a3b8;margin-top:1px">다음 수정 시 자동 생성</div>
+          </div>
+          <span class="badge badge-gray">대기</span>
+        </div>
+      </div>
+      <div class="info-bar">
+        <i class="ti ti-alert-triangle" style="font-size:14px;color:#f59e0b" aria-hidden="true"></i>
+        문제 발생 시 이전 버전 파일로 교체하면 즉시 롤백됩니다
+      </div>
+    </div>
+
+    <!-- 빠른 요청 템플릿 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon" style="background:#fef9ee"><i class="ti ti-template" style="color:#92400e" aria-hidden="true"></i></div>
+        <h2>빠른 요청 템플릿</h2>
+        <span class="card-meta">클릭하여 복사 → Claude에 붙여넣기</span>
+      </div>
+
+      <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#64748b;letter-spacing:.05em;text-transform:uppercase">색상 변경</div>
+      <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div style="font-size:11px;font-weight:600;color:#475569">섹션 타이틀 색상 변경</div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          zone id=[#번호] 의 텍스트 색상을 [현재색] 에서 [원하는색] 으로 바꿔줘
+        </div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          전체 섹션 타이틀 색상 #142f61 을 모두 #054b79 로 바꿔줘
+        </div>
+      </div>
+
+      <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#64748b;letter-spacing:.05em;text-transform:uppercase;border-top:1px solid #f1f5f9;margin-top:4px">파라미터 변경</div>
+      <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          P_연도 기본값을 "2025" 에서 "2024" 로 바꿔줘
+        </div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          P_프로그램선택 기본값을 "교환학생" 에서 "전체" 로 바꿔줘
+        </div>
+      </div>
+
+      <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#64748b;letter-spacing:.05em;text-transform:uppercase;border-top:1px solid #f1f5f9;margin-top:4px">폰트 변경</div>
+      <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          전체 폰트를 Pretendard 에서 Noto Sans KR 로 바꿔줘
+        </div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          워크시트 기본 폰트 크기를 8 에서 10 으로 바꿔줘
+        </div>
+      </div>
+
+      <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#64748b;letter-spacing:.05em;text-transform:uppercase;border-top:1px solid #f1f5f9;margin-top:4px">레이아웃 변경</div>
+      <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          대시보드 최소 너비를 1620 에서 1440 으로 바꿔줘
+        </div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          [워크시트명] 시트를 숨김 처리해줘
+        </div>
+      </div>
+
+      <div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#64748b;letter-spacing:.05em;text-transform:uppercase;border-top:1px solid #f1f5f9;margin-top:4px">계산 필드 변경</div>
+      <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:12px">
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          c.구분 필드에서 상위 기준을 5 에서 10 으로 바꿔줘
+        </div>
+        <div style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;font-size:11px;font-family:monospace;color:#334155;cursor:pointer;transition:background .1s" onclick="copyTemplate(this)" title="클릭하여 복사">
+          f.최근5개년 필드를 최근 3개년으로 바꿔줘 (DATEADD 값 -4 → -2)
+        </div>
+      </div>
+    </div>
+
+    <!-- 가능/불가 테이블 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon" style="background:#f0fdf4"><i class="ti ti-list-check" style="color:#166534" aria-hidden="true"></i></div>
+        <h2>XML 수정 가능 범위</h2>
+        <span class="card-meta">직접 수정 가능 항목 vs Tableau Desktop 필요 항목</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:none">
+        <div style="padding:8px 16px;font-size:10px;font-weight:700;color:#166534;background:#f0fdf4;border-right:1px solid #e2e8f0;letter-spacing:.04em">
+          <i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i> XML 직접 수정 가능
+        </div>
+        <div style="padding:8px 16px;font-size:10px;font-weight:700;color:#991b1b;background:#fff1f2;letter-spacing:.04em">
+          <i class="ti ti-x" style="font-size:12px" aria-hidden="true"></i> Tableau Desktop 필요
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="padding:0;border-right:1px solid #f1f5f9">
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>색상 (팔레트, 배경, 텍스트)</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>폰트 패밀리 / 크기</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>섹션 타이틀 텍스트 내용</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>파라미터 기본값 / 목록</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>대시보드 크기 (min/max)</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>Zone 여백 / 배경색</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>계산 필드 수식 수정</span></div>
+          <div class="row" style="gap:8px;border-bottom:none"><i class="ti ti-circle-check" style="color:#22c55e;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>워크시트 숨김 / 표시 전환</span></div>
+        </div>
+        <div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>차트 필드 바인딩 (cols/rows)</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>새 계산 필드 추가</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>데이터소스 스키마 변경</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>필터 추가 / 삭제</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>새 워크시트 추가</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>레이아웃 완전 재구성</span></div>
+          <div class="row" style="gap:8px"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>마크 타입 변경 (Bar→Line 등)</span></div>
+          <div class="row" style="gap:8px;border-bottom:none"><i class="ti ti-circle-x" style="color:#ef4444;font-size:14px;flex-shrink:0" aria-hidden="true"></i><span>데이터 서버 인증 정보</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 변경 이력 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon" style="background:#e0f2fe"><i class="ti ti-history" style="color:#0369a1" aria-hidden="true"></i></div>
+        <h2>변경 이력</h2>
+        <span class="card-meta">수정 완료 후 기록</span>
+      </div>
+      <div id="change-log">
+        <div style="display:grid;grid-template-columns:80px 80px 1fr 90px;gap:6px;padding:8px 16px;font-size:10px;color:#94a3b8;font-weight:600;border-bottom:1px solid #f1f5f9;letter-spacing:.03em">
+          <span>버전</span><span>날짜</span><span>변경 내용</span><span>파일</span>
+        </div>
+        <div style="display:grid;grid-template-columns:80px 80px 1fr 90px;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid #f8fafc">
+          <span class="badge badge-blue">v1</span>
+          <span style="font-size:11px;color:#64748b">2026-05-29</span>
+          <span style="font-size:12px">최초 분석 — XML 구조 파악 및 복사본 생성</span>
+          <code style="font-size:10px">_v1.twb</code>
+        </div>
+        <div id="log-empty" style="padding:24px 16px;text-align:center;color:#94a3b8;font-size:12px">
+          <i class="ti ti-clock" style="font-size:20px;display:block;margin-bottom:6px" aria-hidden="true"></i>
+          수정 이력이 쌓이면 여기에 표시됩니다
+        </div>
+      </div>
+      <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;gap:8px;align-items:center">
+        <input id="log-input" placeholder="변경 내용 메모 입력..." style="flex:1;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:12px;font-family:inherit;outline:none" onkeydown="if(event.key==='Enter')addLog()">
+        <select id="log-ver" style="padding:7px 8px;border:1px solid #e2e8f0;border-radius:7px;font-size:12px;font-family:inherit;outline:none;background:#fff">
+          <option>v2</option><option>v3</option><option>v4</option><option>v5</option>
+        </select>
+        <button onclick="addLog()" style="padding:7px 14px;background:#1e40af;color:#fff;border:none;border-radius:7px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:500">기록 추가</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="no-results" id="no-results">
+    <i class="ti ti-search-off" aria-hidden="true"></i>
+    검색 결과가 없습니다.
+  </div>
+
+</div>
+
+<div class="toast" id="toast">
+  <i class="ti ti-check" style="font-size:14px" aria-hidden="true"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+function showTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => {
+    s.classList.toggle('visible', tab === 'all' || s.dataset.section === tab);
+  });
+  document.getElementById('search').value = '';
+  document.querySelectorAll('.card').forEach(c => c.style.display = '');
+  document.getElementById('no-results').style.display = 'none';
+  document.querySelector('.search-wrap').style.display = tab === 'process' ? 'none' : '';
+}
+
+function copyColor(hex) {
+  navigator.clipboard.writeText(hex).catch(() => {});
+  showToast(hex + ' 복사됨');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function copyTemplate(el) {
+  const text = el.textContent.trim();
+  navigator.clipboard.writeText(text).catch(() => {});
+  const orig = el.style.background;
+  el.style.background = '#dcfce7';
+  setTimeout(() => el.style.background = orig, 600);
+  showToast('템플릿 복사됨 — Claude에 붙여넣기 하세요');
+}
+
+function addLog() {
+  const input = document.getElementById('log-input');
+  const ver = document.getElementById('log-ver').value;
+  const text = input.value.trim();
+  if (!text) return;
+  const empty = document.getElementById('log-empty');
+  if (empty) empty.remove();
+  const log = document.getElementById('change-log');
+  const today = new Date().toISOString().slice(0, 10);
+  const row = document.createElement('div');
+  row.style.cssText = 'display:grid;grid-template-columns:80px 80px 1fr 90px;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid #f8fafc;animation:fadeIn .3s ease';
+  row.innerHTML = `<span class="badge badge-purple">${ver}</span><span style="font-size:11px;color:#64748b">${today}</span><span style="font-size:12px">${text}</span><code style="font-size:10px">_${ver}.twb</code>`;
+  const header = log.querySelector('div');
+  header.insertAdjacentElement('afterend', row);
+  input.value = '';
+  showToast('변경 이력이 추가되었습니다');
+}
+
+function filterAll(q) {
+  q = q.trim().toLowerCase();
+  let anyVisible = false;
+  document.querySelectorAll('.card').forEach(card => {
+    const match = q === '' || card.textContent.toLowerCase().includes(q) || (card.dataset.keywords || '').toLowerCase().includes(q);
+    card.style.display = match ? '' : 'none';
+    if (match) anyVisible = true;
+  });
+  if (q) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('visible'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelector('.tab').classList.add('active');
+  }
+  document.getElementById('no-results').style.display = (!anyVisible && q) ? 'block' : 'none';
+}
+</script>
+
+</body>
+</html>
